@@ -1,0 +1,68 @@
+###############################################################################
+# terraform.tfvars  –  Fill in before running terraform apply
+# NOTE: Do NOT commit this file to source control.
+#       Use a secrets manager or CI/CD variable injection for admin_password.
+###############################################################################
+
+prefix      = "winapp"
+environment = "dev"
+location    = "eastus2"
+
+# ── Network ────────────────────────────────────────────────────────────────────
+vnet_address_space = ["10.0.0.0/16"]
+subnet_prefixes    = ["10.0.1.0/24"]
+
+# IMPORTANT: Replace with your VPN gateway, bastion host, or corporate egress IP.
+# Never use 0.0.0.0/0 for RDP in production.
+allowed_rdp_cidrs = ["203.0.113.10/32"]   # <-- change this
+allowed_http_cidrs = ["*"]
+enable_public_ip   = true
+
+# ── VM ─────────────────────────────────────────────────────────────────────────
+vm_size         = "Standard_D4s_v5"
+admin_username  = "azureadmin"
+admin_password  = "Ch@ngeMe!2025Secure"   # <-- change this / inject via CI
+os_disk_size_gb  = 128
+data_disk_size_gb = 256
+timezone         = "Eastern Standard Time"
+patch_mode       = "AutomaticByPlatform"
+
+# ── Apps ───────────────────────────────────────────────────────────────────────
+chocolatey_packages = [
+  "googlechrome",
+  "microsoft-edge",
+  "7zip",
+  "vscode",
+  "sql-server-management-studio",
+  "notepadplusplus",
+  "git",
+  "powershell-core",
+  "dotnetfx",
+  "vcredist-all",
+]
+
+windows_features = [
+  "Web-Server",
+  "Web-Asp-Net45",
+  "Web-Http-Logging",
+  "Web-Log-Libraries",
+  "Web-Request-Monitor",
+  "Web-Http-Tracing",
+  "Web-Stat-Compression",
+  "Web-Dyn-Compression",
+  "Web-Filtering",
+  "Web-Mgmt-Console",
+  "NET-Framework-45-Core",
+  "NET-Framework-45-ASPNET",
+  "RSAT-AD-Tools",
+]
+
+# ── Monitoring ─────────────────────────────────────────────────────────────────
+alert_email_addresses = ["ops@example.com"]
+
+# ── Tags ───────────────────────────────────────────────────────────────────────
+tags = {
+  Project    = "WebAppServer"
+  CostCenter = "engineering"
+  Owner      = "platform-team"
+}
